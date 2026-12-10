@@ -4,6 +4,7 @@ import { getDatabaseStateLabel } from './config/database';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import authRoutes from './modules/auth/auth.routes';
+import eventRoutes from './modules/events/event.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -24,6 +25,7 @@ export function createApp(): Express {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/events', eventRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
