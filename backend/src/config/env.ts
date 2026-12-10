@@ -20,5 +20,7 @@ export const env = {
   jwtSecret: requireEnv('JWT_SECRET', 'test-jwt-secret-fallback'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
-  adminInviteCode: process.env.ADMIN_INVITE_CODE ?? '',
+  adminInviteCode:
+    process.env.ADMIN_INVITE_CODE ??
+    (process.env.NODE_ENV === 'test' ? 'test-admin-invite' : ''),
 };
