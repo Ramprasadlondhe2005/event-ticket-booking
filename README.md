@@ -119,13 +119,20 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for full test results and coverage metric
 
 ## Screenshots
 
-*(Screenshots of Login, Upcoming Events Dashboard, Booking Modal, My Bookings, and Admin Studio can be placed in `docs/screenshots/` and referenced here.)*
+### Sign In & Registration
+![Auth Page](./docs/screenshots/01-auth.png)
 
-- `docs/screenshots/01-auth.png` — Sign In & Registration view
-- `docs/screenshots/02-events-dashboard.png` — Upcoming Events & Filter bar
-- `docs/screenshots/03-booking-modal.png` — Ticket booking modal with dynamic pricing
-- `docs/screenshots/04-my-bookings.png` — My Bookings & cancellation controls
-- `docs/screenshots/05-admin-studio.png` — Admin Studio CRUD & Add Seats
+### Upcoming Events Dashboard & Multi-Filter Search
+![Events Dashboard](./docs/screenshots/02-events-dashboard.png)
+
+### Ticket Booking Modal (Dynamic Price & Whole-Number Validation)
+![Booking Modal](./docs/screenshots/03-booking-modal.png)
+
+### My Bookings & Owner-Only Cancellation
+![My Bookings](./docs/screenshots/04-my-bookings.png)
+
+### Admin Studio (Event CRUD & Seat Management)
+![Admin Studio](./docs/screenshots/05-admin-studio.png)
 
 ---
 

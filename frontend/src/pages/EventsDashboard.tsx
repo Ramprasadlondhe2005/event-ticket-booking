@@ -118,10 +118,10 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
 
       <form
         onSubmit={handleApplyFilters}
-        className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+        className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="sm:col-span-2 lg:col-span-5">
             <label htmlFor="filter-q" className="mb-1 block text-xs font-medium text-stone-500">
               Keyword
             </label>
@@ -138,7 +138,7 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
             </div>
           </div>
 
-          <div>
+          <div className="lg:col-span-3">
             <label htmlFor="filter-category" className="mb-1 block text-xs font-medium text-stone-500">
               Category
             </label>
@@ -157,7 +157,7 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
             </select>
           </div>
 
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="filter-min-price" className="mb-1 block text-xs font-medium text-stone-500">
               Min Price (₹)
             </label>
@@ -172,7 +172,7 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
             />
           </div>
 
-          <div>
+          <div className="lg:col-span-2">
             <label htmlFor="filter-max-price" className="mb-1 block text-xs font-medium text-stone-500">
               Max Price (₹)
             </label>
@@ -186,8 +186,50 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
               className="w-full rounded-xl border border-stone-300 px-3 py-2 font-mono text-sm focus:border-amber-600 focus:outline-none"
             />
           </div>
+        </div>
 
-          <div className="flex items-end gap-2">
+        <div className="grid grid-cols-1 gap-3 border-t border-stone-100 pt-3 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <label htmlFor="filter-venue" className="mb-1 block text-xs font-medium text-stone-500">
+              Venue City / Hall
+            </label>
+            <input
+              id="filter-venue"
+              type="text"
+              value={filters.venue ?? ''}
+              onChange={(e) => setFilters((prev) => ({ ...prev, venue: e.target.value }))}
+              placeholder="e.g. Pune, Mumbai"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+
+          <div className="lg:col-span-3">
+            <label htmlFor="filter-start-date" className="mb-1 block text-xs font-medium text-stone-500">
+              From Date
+            </label>
+            <input
+              id="filter-start-date"
+              type="date"
+              value={filters.startDate ?? ''}
+              onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+
+          <div className="lg:col-span-3">
+            <label htmlFor="filter-end-date" className="mb-1 block text-xs font-medium text-stone-500">
+              To Date
+            </label>
+            <input
+              id="filter-end-date"
+              type="date"
+              value={filters.endDate ?? ''}
+              onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex items-end gap-2 lg:col-span-3">
             <button
               type="submit"
               className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-stone-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-amber-600"
@@ -198,52 +240,10 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
             <button
               type="button"
               onClick={handleResetFilters}
-              className="whitespace-nowrap rounded-xl border border-stone-200 px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
+              className="whitespace-nowrap rounded-xl border border-stone-200 px-3.5 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
             >
               Reset
             </button>
-          </div>
-        </div>
-
-        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-stone-100 pt-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="filter-venue" className="mb-1 block text-xs font-medium text-stone-500">
-              Venue City / Hall
-            </label>
-            <input
-              id="filter-venue"
-              type="text"
-              value={filters.venue ?? ''}
-              onChange={(e) => setFilters((prev) => ({ ...prev, venue: e.target.value }))}
-              placeholder="e.g. Pune, Mumbai"
-              className="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-sm focus:border-amber-600 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="filter-start-date" className="mb-1 block text-xs font-medium text-stone-500">
-              From Date
-            </label>
-            <input
-              id="filter-start-date"
-              type="date"
-              value={filters.startDate ?? ''}
-              onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
-              className="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-sm focus:border-amber-600 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="filter-end-date" className="mb-1 block text-xs font-medium text-stone-500">
-              To Date
-            </label>
-            <input
-              id="filter-end-date"
-              type="date"
-              value={filters.endDate ?? ''}
-              onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
-              className="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-sm focus:border-amber-600 focus:outline-none"
-            />
           </div>
         </div>
       </form>
