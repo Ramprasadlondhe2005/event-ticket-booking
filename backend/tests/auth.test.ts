@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
+import { env } from '../src/config/env';
 import { clearTestDb, connectTestDb, disconnectTestDb } from './helpers/db';
 
 describe('Auth API (/api/auth)', () => {
@@ -83,7 +84,7 @@ describe('Auth API (/api/auth)', () => {
         name: 'Event Organizer',
         email: 'admin@example.com',
         password: 'Password123!',
-        adminInviteCode: process.env.ADMIN_INVITE_CODE,
+        adminInviteCode: env.adminInviteCode,
       });
 
       expect(res.status).toBe(201);

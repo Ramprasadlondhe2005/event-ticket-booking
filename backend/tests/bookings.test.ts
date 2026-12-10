@@ -291,5 +291,29 @@ describe('Bookings & Seats API (/api/events/:id/book, /add-seats, /api/bookings/
       const eventCheck = await EventModel.findById(event.id);
       expect(eventCheck?.seatsAvailable).toBe(8);
     });
+
+    it('prevents double seat restoration under concurrent cancel requests', async () => {
+      const event = await createUpcomingEvent({ seatsAvailable: 10 });
+      const bookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 3 });
+
+      const bookingId = bookRes.body.booking.id;
+
+      const [c1, c2] = await Promise.all([
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${aliceToken}`),
+        request(app)
+          .post(`/api/bookings/${bookingId}/cancel`)
+          .set('Authorization', `Bearer ${aliceToken}`),
+      ]);
+
+      expect([c1.status, c2.status].sort()).toEqual([200, 409]);
+
+      const eventAfter = await EventModel.findById(event.id);
+      expect(eventAfter?.seatsAvailable).toBe(10);
+    });
   });
 });

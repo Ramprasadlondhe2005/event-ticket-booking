@@ -234,6 +234,23 @@ describe('Events API (/api/events)', () => {
       expect(res.status).toBe(200);
       expect(res.body.events.map((e: { eventCode: string }) => e.eventCode)).toEqual(['TECH-01']);
     });
+
+    it('supports general q keyword query across name, venue, and eventCode', async () => {
+      const res = await request(app)
+        .get('/api/events/search?q=TECH-01')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.events.map((e: { eventCode: string }) => e.eventCode)).toEqual(['TECH-01']);
+    });
+
+    it('rejects malformed event ID format with 400 Bad Request', async () => {
+      const res = await request(app)
+        .get('/api/events/not-a-valid-object-id')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(res.status).toBe(400);
+    });
   });
 
   describe('PUT /api/events/:id & DELETE /api/events/:id', () => {
