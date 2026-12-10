@@ -190,15 +190,15 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-stone-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-amber-600"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-stone-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-amber-600"
             >
-              <Filter className="h-3.5 w-3.5" />
+              <Filter className="h-3.5 w-3.5 shrink-0" />
               Apply Filters
             </button>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="rounded-xl border border-stone-200 px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
+              className="whitespace-nowrap rounded-xl border border-stone-200 px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
             >
               Reset
             </button>

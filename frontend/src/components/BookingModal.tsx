@@ -42,7 +42,7 @@ export function BookingModal({ event, onClose, onConfirm }: BookingModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 !mt-0 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"

@@ -56,7 +56,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 !mt-0 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm">
       <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-stone-900">

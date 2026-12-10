@@ -205,7 +205,7 @@ export function AdminPanel({ api = DEFAULT_API }: { api?: AdminPanelApi }) {
       )}
 
       {seatTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4">
+        <div className="fixed inset-0 z-50 !mt-0 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm">
           <form
             onSubmit={handleConfirmAddSeats}
             className="w-full max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-xl"
