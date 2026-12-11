@@ -253,3 +253,98 @@ describe('AuthPage Registration Flow', () => {
     registerSpy.mockRestore();
   });
 });
+
+describe('Enhancements: Category Pills, Sorting, E-Ticket Pass & Admin Delete Confirm', () => {
+  it('supports one-click category filter pills and client-side price sorting on EventsDashboard', async () => {
+    const user = userEvent.setup();
+    const listEvents = vi.fn().mockResolvedValue([
+      makeEvent({ id: 'e1', name: 'Expensive Gala', ticketPrice: 3000, category: 'concert' }),
+      makeEvent({ id: 'e2', name: 'Budget Match', ticketPrice: 400, category: 'sports' }),
+    ]);
+    const searchEvents = vi.fn().mockResolvedValue([
+      makeEvent({ id: 'e2', name: 'Budget Match', ticketPrice: 400, category: 'sports' }),
+    ]);
+
+    render(
+      <MemoryRouter>
+        <EventsDashboard
+          api={{
+            listEvents,
+            searchEvents,
+            bookTickets: vi.fn(),
+          }}
+        />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('Expensive Gala')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/sort by/i), 'price-asc');
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    expect(headings.map((h) => h.textContent)).toEqual(['Budget Match', 'Expensive Gala']);
+
+    await user.click(screen.getByRole('button', { name: /^sports$/i }));
+    expect(searchEvents).toHaveBeenCalledWith(expect.objectContaining({ category: 'sports' }));
+  });
+
+  it('opens an E-Ticket Pass modal when View Pass is clicked on a confirmed booking', async () => {
+    const user = userEvent.setup();
+    const bookings: BookingItem[] = [
+      {
+        id: '65f1a2b3c4d5e6f7a8b9c012',
+        userId: 'u-1',
+        eventId: 'evt-1',
+        tickets: 2,
+        totalPrice: 1900,
+        bookedAt: new Date().toISOString(),
+        status: 'confirmed',
+        event: makeEvent({ name: 'Jazz Stage Live', eventCode: 'CON-909' }),
+      },
+    ];
+
+    render(
+      <MyBookingsPage
+        api={{
+          getMyBookings: vi.fn().mockResolvedValue(bookings),
+          cancelBooking: vi.fn(),
+        }}
+      />
+    );
+
+    expect(await screen.findByText('Jazz Stage Live')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /view pass/i }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('PASS-B9C012');
+    expect(dialog).toHaveTextContent('CON-909');
+  });
+
+  it('requires confirmation before deleting an event in AdminPanel and displays summary metrics', async () => {
+    const user = userEvent.setup();
+    const deleteEvent = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <AdminPanel
+        api={{
+          listAllEvents: vi.fn().mockResolvedValue([
+            makeEvent({ id: 'evt-1', name: 'Indie Acoustic Night', seatsAvailable: 25 }),
+            makeEvent({ id: 'evt-2', name: 'Sold Out Show', seatsAvailable: 0 }),
+          ]),
+          createEvent: vi.fn(),
+          updateEvent: vi.fn(),
+          deleteEvent,
+          addSeats: vi.fn(),
+        }}
+      />
+    );
+
+    expect(await screen.findByText('Indie Acoustic Night')).toBeInTheDocument();
+    expect(screen.getByText(/total available seats/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /delete indie acoustic night/i }));
+    expect(deleteEvent).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /confirm delete/i }));
+    expect(deleteEvent).toHaveBeenCalledWith('evt-1');
+  });
+});
