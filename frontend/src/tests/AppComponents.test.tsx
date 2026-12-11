@@ -1,10 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { authApi } from '../api/client';
 import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
+import { AuthProvider } from '../context/AuthContext';
 import { AdminPanel } from '../pages/AdminPanel';
+import { AuthPage } from '../pages/AuthPage';
 import { EventsDashboard } from '../pages/EventsDashboard';
 import { MyBookingsPage } from '../pages/MyBookingsPage';
 import { BookingItem, EventItem } from '../types';
@@ -202,5 +205,51 @@ describe('AdminPanel', () => {
     await user.click(screen.getByRole('button', { name: /confirm add seats/i }));
 
     expect(addSeats).toHaveBeenCalledWith('evt-1', 50);
+  });
+});
+
+describe('AuthPage Registration Flow', () => {
+  it('switches to Sign In mode instead of auto-entering dashboard after creating an account', async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+
+    const registerSpy = vi.spyOn(authApi, 'register').mockResolvedValue({
+      token: 'new-user-jwt',
+      user: {
+        id: 'u-new',
+        name: 'Neha Joshi',
+        email: 'neha@example.com',
+        role: 'user',
+      },
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/register']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/register" element={<AuthPage initialMode="register" />} />
+            <Route path="/login" element={<AuthPage initialMode="login" />} />
+            <Route path="/" element={<div>Dashboard Reached</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByLabelText(/full name/i), 'Neha Joshi');
+    await user.type(screen.getByLabelText(/email address/i), 'neha@example.com');
+    await user.type(screen.getByLabelText(/password/i), 'Secret123!');
+
+    const createButtons = screen.getAllByRole('button', { name: /create account/i });
+    await user.click(createButtons[createButtons.length - 1]);
+
+    expect(registerSpy).toHaveBeenCalledWith({
+      name: 'Neha Joshi',
+      email: 'neha@example.com',
+      password: 'Secret123!',
+    });
+    expect(await screen.findByText(/account created/i)).toBeInTheDocument();
+    expect(screen.queryByText('Dashboard Reached')).not.toBeInTheDocument();
+    expect(localStorage.getItem('stagepass_auth_token')).toBeNull();
+    registerSpy.mockRestore();
   });
 });
