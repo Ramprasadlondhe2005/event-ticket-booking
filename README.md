@@ -2,6 +2,13 @@
 
 A full-stack **Event Ticket Booking System** built with **TypeScript, Express, MongoDB (Mongoose), React, and Tailwind CSS**, following a disciplined **Test-Driven Development (Red → Green → Refactor)** workflow.
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://event-ticket-booking-lyart.vercel.app
+- **Backend API (Render):** https://event-ticket-booking-1-cxnd.onrender.com *(Health check: [`/api/health`](https://event-ticket-booking-1-cxnd.onrender.com/api/health))*
+
+> *(Note: The Render free-tier backend spins down after inactivity; the initial request may take ~30–50 seconds to wake up.)*
+
 ---
 
 ## Core Features
