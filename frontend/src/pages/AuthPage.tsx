@@ -14,16 +14,19 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
   const [adminInviteCode, setAdminInviteCode] = useState('');
   const [showInviteField, setShowInviteField] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMessage(null);
     setSubmitting(true);
 
     try {
       if (mode === 'login') {
         await login(email.trim(), password);
+        navigate('/');
       } else {
         await register({
           name: name.trim(),
@@ -33,8 +36,12 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
             ? { adminInviteCode: adminInviteCode.trim() }
             : {}),
         });
+        setMode('login');
+        setPassword('');
+        setAdminInviteCode('');
+        setShowInviteField(false);
+        setSuccessMessage('Account created! Please sign in to continue.');
       }
-      navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
@@ -47,6 +54,7 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
     setEmail(demoEmail);
     setPassword(demoPass);
     setError(null);
+    setSuccessMessage(null);
   };
 
   return (
@@ -95,6 +103,7 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
               onClick={() => {
                 setMode('login');
                 setError(null);
+                setSuccessMessage(null);
               }}
               className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'login' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
@@ -107,6 +116,7 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
               onClick={() => {
                 setMode('register');
                 setError(null);
+                setSuccessMessage(null);
               }}
               className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'register' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
@@ -189,6 +199,12 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
                   />
                 )}
               </div>
+            )}
+
+            {successMessage && (
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800">
+                {successMessage}
+              </p>
             )}
 
             {error && (

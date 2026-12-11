@@ -50,9 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string;
     adminInviteCode?: string;
   }) => {
-    const res = await authApi.register(payload);
-    setStoredToken(res.token);
-    setUser(res.user);
+    await authApi.register(payload);
   };
 
   const logout = () => {
