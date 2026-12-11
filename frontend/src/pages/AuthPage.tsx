@@ -73,6 +73,18 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
             and manage your bookings from a single clean workspace.
           </p>
 
+          <div className="rounded-2xl border border-stone-200 bg-stone-900 p-4 text-white shadow-sm">
+            <div className="flex items-center justify-between text-xs text-stone-400">
+              <span className="font-mono">CON-PUN-101 · INSTANT PASS</span>
+              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-semibold text-emerald-300">
+                Live Inventory
+              </span>
+            </div>
+            <p className="mt-2 text-sm font-semibold">
+              Real-time seat lock · Zero double booking · 1-click pass download
+            </p>
+          </div>
+
           <div className="rounded-2xl border border-stone-200 bg-white p-4">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
               Quick Demo Credentials (Seeded)

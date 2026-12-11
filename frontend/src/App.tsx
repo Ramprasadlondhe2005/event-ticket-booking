@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
+import { SplashScreen } from './components/SplashScreen';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AdminPanel } from './pages/AdminPanel';
 import { AuthPage } from './pages/AuthPage';
@@ -73,6 +74,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <SplashScreen />
         <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
