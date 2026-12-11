@@ -10,8 +10,8 @@
 | Suite | Command | Test Files | Total Tests | Passed | Failed |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Backend API & DB Integration** | `cd backend && npm run test:coverage` | 4 | 40 | 40 | 0 |
-| **Frontend Components & Pages** | `cd frontend && npm test` | 1 | 8 | 8 | 0 |
-| **Total** | | **5** | **48** | **48** | **0** |
+| **Frontend Components & Pages** | `cd frontend && npm test` | 1 | 11 | 11 | 0 |
+| **Total** | | **5** | **51** | **51** | **0** |
 
 ---
 
@@ -66,10 +66,10 @@ Measured from `cd backend && npm run test:coverage` against a live MongoDB datab
 - `GET /api/bookings/me` isolates results per authenticated user with populated event metadata
 - `POST /api/bookings/:id/cancel` enforces owner-only permission (blocking even admins on others' bookings), blocks post-start cancellations, restores seats once, and prevents concurrent double-cancellations
 
-### 5. Frontend SPA (`src/tests/AppComponents.test.tsx` — 8 tests)
+### 5. Frontend SPA (`src/tests/AppComponents.test.tsx` — 11 tests)
 - `EventCard`: active booking action, disabled `"Sold Out"` state (`seatsAvailable === 0`), disabled `"Event Started"` state (past date)
 - `BookingModal`: live total price formatting (`₹1,500`) and ticket submission
-- `EventsDashboard`: filter form submission (`q` + `category`) triggering search results
-- `MyBookingsPage`: `"Cancel Booking"` button shown exclusively on confirmed upcoming bookings
-- `AdminPanel`: `"+ Seats"` modal submission triggering `addSeats`
+- `EventsDashboard`: filter form submission (`q` + `category`), one-click category quick-filter pills, and price/seat sorting
+- `MyBookingsPage`: `"Cancel Booking"` button shown exclusively on confirmed upcoming bookings, plus `"View Pass"` E-Ticket modal
+- `AdminPanel`: summary metrics cards, `"+ Seats"` modal submission, and event delete confirmation dialog
 - `AuthPage`: account registration switches cleanly to Sign In without auto-entering the dashboard

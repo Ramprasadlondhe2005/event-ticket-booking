@@ -20,11 +20,11 @@ A full-stack **Event Ticket Booking System** built with **TypeScript, Express, M
   - `POST /api/bookings/:id/cancel` — Owner-only cancellation before event start time with atomic `confirmed → cancelled` transition to prevent double-restoration of seats.
 
 ### Frontend SPA (React + TypeScript + Tailwind CSS)
-- **Sign In & Registration:** Tabbed auth view with optional quick-fill demo credentials for seeded User & Admin accounts.
-- **Events Dashboard:** Upcoming events grid with keyword, category, venue, price range, and date range filters, plus disabled `"Sold Out"` / `"Event Started"` states.
+- **Sign In & Registration:** Tabbed auth view requiring explicit Sign In after account creation, with optional quick-fill demo credentials for seeded User & Admin accounts.
+- **Events Dashboard:** Upcoming events grid with keyword, category, venue, price range, and date range filters, one-click category filter pills, client-side sorting (`Soonest`, `Price`, `Most Seats`), and disabled `"Sold Out"` / `"Event Started"` states.
 - **Booking Modal:** Whole-number ticket selector with real-time total price preview.
-- **My Bookings:** Pass wallet showing status (`confirmed` / `cancelled`), locked-in total price, and `"Cancel Booking"` actions restricted to cancellable upcoming bookings.
-- **Admin Studio:** Role-gated management table to create, edit, delete events, and top up seats.
+- **My Bookings:** Pass wallet showing status (`confirmed` / `cancelled`), locked-in total price, a printable **E-Ticket Pass Modal** (`PASS-...` reference), and `"Cancel Booking"` actions restricted to cancellable upcoming bookings.
+- **Admin Studio:** Role-gated management dashboard with live inventory summary metrics (`Total Events`, `Upcoming`, `Sold Out`, `Total Available Seats`), create/edit forms, delete confirmation dialog, and seat top-ups.
 
 ---
 
@@ -47,7 +47,7 @@ event-ticket-booking/
 ├── frontend/
 │   └── src/
 │       ├── api/               # Typed fetch client
-│       ├── components/        # Navbar, EventCard, BookingModal, EventFormModal
+│       ├── components/        # Navbar, EventCard, BookingModal, BookingPassModal, EventFormModal
 │       ├── context/           # AuthProvider
 │       ├── pages/             # AuthPage, EventsDashboard, MyBookingsPage, AdminPanel
 │       └── tests/             # React Testing Library component & page tests
