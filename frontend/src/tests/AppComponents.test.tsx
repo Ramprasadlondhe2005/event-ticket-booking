@@ -10,6 +10,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { AdminPanel } from '../pages/AdminPanel';
 import { AuthPage } from '../pages/AuthPage';
 import { EventsDashboard } from '../pages/EventsDashboard';
+import { LandingPage } from '../pages/LandingPage';
 import { MyBookingsPage } from '../pages/MyBookingsPage';
 import { BookingItem, EventItem } from '../types';
 
@@ -350,9 +351,8 @@ describe('Enhancements: Category Pills, Sorting, E-Ticket Pass & Admin Delete Co
   });
 });
 
-describe('SplashScreen Component', () => {
-  it('renders brand splash on initial visit and dismisses immediately when Skip is clicked', async () => {
-    sessionStorage.clear();
+describe('SplashScreen & LandingPage', () => {
+  it('renders SplashScreen on every page load/refresh and dismisses when Enter StagePass is clicked', async () => {
     const user = userEvent.setup();
     const onDone = vi.fn();
 
@@ -363,28 +363,36 @@ describe('SplashScreen Component', () => {
 
     await user.click(screen.getByRole('button', { name: /enter stagepass/i }));
     expect(onDone).toHaveBeenCalledTimes(1);
-    expect(sessionStorage.getItem('stagepass_splash_seen')).toBe('1');
+    expect(screen.queryByTestId('splash-screen')).not.toBeInTheDocument();
   });
 
-  it('auto-dismisses after the intro timer and skips rendering when already seen in session', () => {
-    sessionStorage.clear();
+  it('auto-dismisses SplashScreen after the configured intro timer', () => {
     vi.useFakeTimers();
     const onDone = vi.fn();
 
     try {
-      const { rerender } = render(<SplashScreen durationMs={1600} onFinish={onDone} />);
-      expect(screen.getByText('StagePass')).toBeInTheDocument();
+      render(<SplashScreen durationMs={1500} onFinish={onDone} />);
+      expect(screen.getByTestId('splash-screen')).toBeInTheDocument();
 
       act(() => {
-        vi.advanceTimersByTime(1600);
+        vi.advanceTimersByTime(1500);
       });
       expect(onDone).toHaveBeenCalledTimes(1);
-      expect(sessionStorage.getItem('stagepass_splash_seen')).toBe('1');
-
-      rerender(<SplashScreen durationMs={1600} onFinish={onDone} />);
       expect(screen.queryByTestId('splash-screen')).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('renders an attractive LandingPage splash welcome with Sign In and Create Account CTAs', () => {
+    render(
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: /book unforgettable live events/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /sign in/i })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: /create account/i })).toHaveAttribute('href', '/register');
   });
 });
