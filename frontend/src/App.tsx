@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { AdminPanel } from './pages/AdminPanel';
 import { AuthPage } from './pages/AuthPage';
 import { EventsDashboard } from './pages/EventsDashboard';
+import { LandingPage } from './pages/LandingPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -28,6 +29,18 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-sm text-stone-500">
+        Loading workspace...
+      </div>
+    );
+  }
+  return user ? <EventsDashboard /> : <LandingPage />;
+}
+
 function AppRoutes() {
   const { user } = useAuth();
 
@@ -40,14 +53,7 @@ function AppRoutes() {
           path="/register"
           element={user ? <Navigate to="/" replace /> : <AuthPage initialMode="register" />}
         />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <EventsDashboard />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/" element={<HomeRoute />} />
         <Route
           path="/my-bookings"
           element={

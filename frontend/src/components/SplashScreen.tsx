@@ -1,23 +1,18 @@
 import { ArrowRight, Sparkles, Ticket } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const SPLASH_STORAGE_KEY = 'stagepass_splash_seen';
-
 interface SplashScreenProps {
   durationMs?: number;
   onFinish?: () => void;
 }
 
-export function SplashScreen({ durationMs = 2000, onFinish }: SplashScreenProps) {
-  const [visible, setVisible] = useState<boolean>(
-    () => sessionStorage.getItem(SPLASH_STORAGE_KEY) !== '1'
-  );
+export function SplashScreen({ durationMs = 1500, onFinish }: SplashScreenProps) {
+  const [visible, setVisible] = useState(true);
   const finishedRef = useRef(false);
 
   const dismiss = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
-    sessionStorage.setItem(SPLASH_STORAGE_KEY, '1');
     setVisible(false);
     onFinish?.();
   }, [onFinish]);
@@ -54,18 +49,6 @@ export function SplashScreen({ durationMs = 2000, onFinish }: SplashScreenProps)
         <p className="mt-3 text-base text-stone-300 sm:text-lg">
           Curated Live Experiences. Verified Real-Time Seats.
         </p>
-
-        <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs text-stone-400">
-          <span className="rounded-full border border-stone-800 bg-stone-900 px-3 py-1">
-            Concerts & Tours
-          </span>
-          <span className="rounded-full border border-stone-800 bg-stone-900 px-3 py-1">
-            Tech Conferences
-          </span>
-          <span className="rounded-full border border-stone-800 bg-stone-900 px-3 py-1">
-            Sports & Theatre
-          </span>
-        </div>
 
         <div className="mt-8 h-1 w-48 overflow-hidden rounded-full bg-stone-800">
           <div

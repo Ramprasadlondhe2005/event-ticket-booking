@@ -1,6 +1,6 @@
-import { Ticket } from 'lucide-react';
+import { ArrowLeft, Ticket } from 'lucide-react';
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' }) {
@@ -61,6 +61,13 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
     <div className="min-h-screen bg-stone-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 lg:grid-cols-2">
         <div className="space-y-5">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 transition hover:text-stone-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Home</span>
+          </Link>
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
             <Ticket className="h-3.5 w-3.5" />
             <span>StagePass Ticketing</span>
