@@ -10,8 +10,8 @@
 | Suite | Command | Test Files | Total Tests | Passed | Failed |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Backend API & DB Integration** | `cd backend && npm run test:coverage` | 4 | 40 | 40 | 0 |
-| **Frontend Components & Pages** | `cd frontend && npm test` | 1 | 13 | 13 | 0 |
-| **Total** | | **5** | **53** | **53** | **0** |
+| **Frontend Components & Pages** | `cd frontend && npm test` | 1 | 14 | 14 | 0 |
+| **Total** | | **5** | **54** | **54** | **0** |
 
 ---
 
@@ -66,8 +66,8 @@ Measured from `cd backend && npm run test:coverage` against a live MongoDB datab
 - `GET /api/bookings/me` isolates results per authenticated user with populated event metadata
 - `POST /api/bookings/:id/cancel` enforces owner-only permission (blocking even admins on others' bookings), blocks post-start cancellations, restores seats once, and prevents concurrent double-cancellations
 
-### 5. Frontend SPA (`src/tests/AppComponents.test.tsx` — 13 tests)
-- `SplashScreen`: animated brand intro, `"Enter StagePass"` skip button, timer auto-dismiss, and session deduplication
+### 5. Frontend SPA (`src/tests/AppComponents.test.tsx` — 14 tests)
+- `SplashScreen` & `LandingPage`: animated splash intro on page load, skip button, timer auto-dismiss, and unauthenticated `/` hero landing page with `/login` & `/register` CTAs
 - `EventCard`: active booking action, disabled `"Sold Out"` state (`seatsAvailable === 0`), disabled `"Event Started"` state (past date)
 - `BookingModal`: live total price formatting (`₹1,500`) and ticket submission
 - `EventsDashboard`: filter form submission (`q` + `category`), one-click category quick-filter pills, and price/seat sorting

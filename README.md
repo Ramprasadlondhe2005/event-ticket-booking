@@ -20,7 +20,7 @@ A full-stack **Event Ticket Booking System** built with **TypeScript, Express, M
   - `POST /api/bookings/:id/cancel` — Owner-only cancellation before event start time with atomic `confirmed → cancelled` transition to prevent double-restoration of seats.
 
 ### Frontend SPA (React + TypeScript + Tailwind CSS)
-- **Splash Intro & Auth Flow:** Sleek session-aware dark editorial splash intro (`SplashScreen`) leading into a tabbed Sign In & Registration view with a live-inventory preview card and explicit Sign In verification after account creation.
+- **Splash Intro, Welcome Landing & Auth Flow:** Refresh-aware animated `SplashScreen` intro leading into a dark editorial `LandingPage` welcome experience at `/` (for unauthenticated visitors) and tabbed Sign In & Registration views requiring explicit Sign In after account creation.
 - **Events Dashboard:** Upcoming events grid with keyword, category, venue, price range, and date range filters, one-click category filter pills, client-side sorting (`Soonest`, `Price`, `Most Seats`), and disabled `"Sold Out"` / `"Event Started"` states.
 - **Booking Modal:** Whole-number ticket selector with real-time total price preview.
 - **My Bookings:** Pass wallet showing status (`confirmed` / `cancelled`), locked-in total price, a printable **E-Ticket Pass Modal** (`PASS-...` reference), and `"Cancel Booking"` actions restricted to cancellable upcoming bookings.
@@ -49,7 +49,7 @@ event-ticket-booking/
 │       ├── api/               # Typed fetch client
 │       ├── components/        # Navbar, SplashScreen, EventCard, BookingModal, BookingPassModal, EventFormModal
 │       ├── context/           # AuthProvider
-│       ├── pages/             # AuthPage, EventsDashboard, MyBookingsPage, AdminPanel
+│       ├── pages/             # LandingPage, AuthPage, EventsDashboard, MyBookingsPage, AdminPanel
 │       └── tests/             # React Testing Library component & page tests
 ├── docs/screenshots/          # Application screenshots
 ├── prompts/                   # Unedited AI pairing session logs
