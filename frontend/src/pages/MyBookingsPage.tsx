@@ -1,6 +1,7 @@
 import { CalendarClock, MapPin, Ticket } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { bookingsApi } from '../api/client';
+import { BookingPassModal } from '../components/BookingPassModal';
 import { BookingItem } from '../types';
 import { formatCurrency, formatEventDate } from '../utils/formatters';
 
@@ -18,6 +19,7 @@ export function MyBookingsPage({ api = DEFAULT_API }: { api?: MyBookingsApi }) {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [selectedPass, setSelectedPass] = useState<BookingItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -143,7 +145,7 @@ export function MyBookingsPage({ api = DEFAULT_API }: { api?: MyBookingsApi }) {
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-5 border-t border-stone-100 pt-3 sm:border-t-0 sm:pt-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-3 sm:border-t-0 sm:pt-0">
                   <div className="text-left sm:text-right">
                     <p className="text-xs text-stone-500">
                       {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
@@ -153,21 +155,37 @@ export function MyBookingsPage({ api = DEFAULT_API }: { api?: MyBookingsApi }) {
                     </p>
                   </div>
 
-                  {canCancel && (
-                    <button
-                      type="button"
-                      disabled={cancellingId === booking.id}
-                      onClick={() => handleCancel(booking.id)}
-                      className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
-                    >
-                      {cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}
-                    </button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {booking.status === 'confirmed' && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPass(booking)}
+                        className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
+                      >
+                        View Pass
+                      </button>
+                    )}
+
+                    {canCancel && (
+                      <button
+                        type="button"
+                        disabled={cancellingId === booking.id}
+                        onClick={() => handleCancel(booking.id)}
+                        className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+                      >
+                        {cancellingId === booking.id ? 'Cancelling...' : 'Cancel Booking'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             );
           })}
         </div>
+      )}
+
+      {selectedPass && (
+        <BookingPassModal booking={selectedPass} onClose={() => setSelectedPass(null)} />
       )}
     </main>
   );

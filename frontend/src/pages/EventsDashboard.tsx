@@ -1,5 +1,5 @@
 import { Filter, Search, TicketCheck } from 'lucide-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { eventsApi } from '../api/client';
 import { BookingModal } from '../components/BookingModal';
@@ -28,9 +28,21 @@ const EMPTY_FILTERS: EventSearchFilters = {
   endDate: '',
 };
 
+const CATEGORY_PILLS = [
+  { label: 'All', value: '' },
+  { label: 'Concert', value: 'concert' },
+  { label: 'Conference', value: 'conference' },
+  { label: 'Sports', value: 'sports' },
+  { label: 'Theatre', value: 'theatre' },
+  { label: 'Workshop', value: 'workshop' },
+];
+
+type SortOption = 'date-asc' | 'price-asc' | 'price-desc' | 'seats-desc';
+
 export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardApi }) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(EMPTY_FILTERS);
+  const [sortBy, setSortBy] = useState<SortOption>('date-asc');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
@@ -53,13 +65,12 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
     void loadUpcoming();
   }, [loadUpcoming]);
 
-  const handleApplyFilters = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runSearch = async (nextFilters: EventSearchFilters) => {
     setLoading(true);
     setError(null);
     try {
-      const hasAnyFilter = Object.values(filters).some((value) => Boolean(value && value.trim()));
-      const data = hasAnyFilter ? await api.searchEvents(filters) : await api.listEvents();
+      const hasAnyFilter = Object.values(nextFilters).some((value) => Boolean(value && value.trim()));
+      const data = hasAnyFilter ? await api.searchEvents(nextFilters) : await api.listEvents();
       setEvents(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Search failed.');
@@ -68,10 +79,38 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
     }
   };
 
+  const handleApplyFilters = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runSearch(filters);
+  };
+
+  const handleCategoryPillClick = async (categoryValue: string) => {
+    const nextFilters = { ...filters, category: categoryValue };
+    setFilters(nextFilters);
+    await runSearch(nextFilters);
+  };
+
   const handleResetFilters = async () => {
     setFilters(EMPTY_FILTERS);
+    setSortBy('date-asc');
     await loadUpcoming();
   };
+
+  const sortedEvents = useMemo(() => {
+    const copy = [...events];
+    switch (sortBy) {
+      case 'price-asc':
+        return copy.sort((a, b) => a.ticketPrice - b.ticketPrice);
+      case 'price-desc':
+        return copy.sort((a, b) => b.ticketPrice - a.ticketPrice);
+      case 'seats-desc':
+        return copy.sort((a, b) => b.seatsAvailable - a.seatsAvailable);
+      default:
+        return copy.sort(
+          (a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()
+        );
+    }
+  }, [events, sortBy]);
 
   const handleConfirmBooking = async (tickets: number) => {
     if (!selectedEvent) return;
@@ -96,9 +135,27 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
             Discover & Book Live Events
           </h1>
         </div>
-        <p className="font-mono text-sm text-stone-500">
-          {events.length} {events.length === 1 ? 'event' : 'events'} available
-        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor="sort-by" className="text-xs font-medium text-stone-500">
+              Sort by
+            </label>
+            <select
+              id="sort-by"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 focus:border-amber-600 focus:outline-none"
+            >
+              <option value="date-asc">Soonest First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="seats-desc">Most Seats</option>
+            </select>
+          </div>
+          <p className="font-mono text-sm text-stone-500">
+            {sortedEvents.length} {sortedEvents.length === 1 ? 'event' : 'events'} available
+          </p>
+        </div>
       </div>
 
       {bookingBanner && (
@@ -248,6 +305,27 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
         </div>
       </form>
 
+      <div className="flex flex-wrap items-center gap-2">
+        {CATEGORY_PILLS.map((pill) => {
+          const active = (filters.category ?? '').toLowerCase() === pill.value;
+          return (
+            <button
+              key={pill.label}
+              type="button"
+              aria-pressed={active}
+              onClick={() => void handleCategoryPillClick(pill.value)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                active
+                  ? 'bg-stone-900 text-white'
+                  : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-100'
+              }`}
+            >
+              {pill.label}
+            </button>
+          );
+        })}
+      </div>
+
       {error && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
           {error}
@@ -263,7 +341,7 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
             />
           ))}
         </div>
-      ) : events.length === 0 ? (
+      ) : sortedEvents.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center">
           <p className="text-base font-semibold text-stone-800">No matching upcoming events found</p>
           <p className="mt-1 text-sm text-stone-500">
@@ -272,7 +350,7 @@ export function EventsDashboard({ api = DEFAULT_API }: { api?: EventsDashboardAp
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
+          {sortedEvents.map((event) => (
             <EventCard key={event.id} event={event} onBookClick={setSelectedEvent} />
           ))}
         </div>

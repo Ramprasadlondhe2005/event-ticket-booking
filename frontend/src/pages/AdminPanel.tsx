@@ -1,5 +1,5 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { eventsApi } from '../api/client';
 import { EventFormModal } from '../components/EventFormModal';
 import { EventItem, EventPayload } from '../types';
@@ -28,7 +28,19 @@ export function AdminPanel({ api = DEFAULT_API }: { api?: AdminPanelApi }) {
   const [showFormModal, setShowFormModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [seatTarget, setSeatTarget] = useState<EventItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EventItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [seatsToAdd, setSeatsToAdd] = useState('25');
+
+  const summary = useMemo(() => {
+    const now = Date.now();
+    return {
+      totalEvents: events.length,
+      upcomingEvents: events.filter((e) => new Date(e.dateTime).getTime() > now).length,
+      soldOutEvents: events.filter((e) => e.seatsAvailable <= 0).length,
+      totalSeats: events.reduce((acc, e) => acc + e.seatsAvailable, 0),
+    };
+  }, [events]);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -59,13 +71,18 @@ export function AdminPanel({ api = DEFAULT_API }: { api?: AdminPanelApi }) {
     setEditingEvent(null);
   };
 
-  const handleDelete = async (eventId: string) => {
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     setError(null);
+    setDeleting(true);
     try {
-      await api.deleteEvent(eventId);
-      setEvents((prev) => prev.filter((e) => e.id !== eventId));
+      await api.deleteEvent(deleteTarget.id);
+      setEvents((prev) => prev.filter((e) => e.id !== deleteTarget.id));
+      setDeleteTarget(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to delete event.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -109,6 +126,27 @@ export function AdminPanel({ api = DEFAULT_API }: { api?: AdminPanelApi }) {
           <Plus className="h-4 w-4" />
           New Event
         </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium uppercase tracking-wider text-stone-500">Total Events</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-stone-900">{summary.totalEvents}</p>
+        </div>
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium uppercase tracking-wider text-stone-500">Upcoming</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-emerald-700">{summary.upcomingEvents}</p>
+        </div>
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium uppercase tracking-wider text-stone-500">Sold Out</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-rose-600">{summary.soldOutEvents}</p>
+        </div>
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
+            Total Available Seats
+          </p>
+          <p className="mt-1 font-mono text-2xl font-bold text-amber-700">{summary.totalSeats}</p>
+        </div>
       </div>
 
       {error && (
@@ -178,7 +216,7 @@ export function AdminPanel({ api = DEFAULT_API }: { api?: AdminPanelApi }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(evt.id)}
+                        onClick={() => setDeleteTarget(evt)}
                         aria-label={`Delete ${evt.name}`}
                         className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
                       >
@@ -244,6 +282,46 @@ export function AdminPanel({ api = DEFAULT_API }: { api?: AdminPanelApi }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 !mt-0 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-confirm-title"
+            className="w-full max-w-sm space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-xl"
+          >
+            <div>
+              <p className="font-mono text-xs font-semibold text-rose-600">
+                {deleteTarget.eventCode}
+              </p>
+              <h2 id="delete-confirm-title" className="text-lg font-bold text-stone-900">
+                Delete {deleteTarget.name}?
+              </h2>
+              <p className="mt-1 text-sm text-stone-600">
+                This removes the event from upcoming listings. Historical booking records stay intact.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-xl border border-stone-200 px-3.5 py-2 text-sm text-stone-700 hover:bg-stone-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void handleConfirmDelete()}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              >
+                {deleting ? 'Deleting...' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </main>
